@@ -1,0 +1,32 @@
+# Apache Configuration for Eduroam App
+# Place this inside your <VirtualHost> block in your site configuration
+# (usually found in /etc/apache2/sites-available/ or /etc/httpd/conf.d/)
+
+<VirtualHost *:80>
+    ServerName eduroam.seesea.site
+    DocumentRoot /path/to/your/frontend/build
+    
+    # 1. Frontend: Handle React Routing (SPA)
+    # If a file doesn't exist, fallback to index.html so React can handle the route
+    <Directory "/path/to/your/frontend/build">
+        Options Indexes FollowSymLinks
+        AllowOverride All
+        Require all granted
+        
+        RewriteEngine On
+        RewriteBase /
+        RewriteRule ^index\.html$ - [L]
+        RewriteCond %{REQUEST_FILENAME} !-f
+        RewriteCond %{REQUEST_FILENAME} !-d
+        RewriteRule . /index.html [L]
+    </Directory>
+
+    # 2. Backend: Proxy API requests to Node.js
+    # Ensure mod_proxy and mod_proxy_http are enabled:
+    # sudo a2enmod proxy proxy_http
+    
+    ProxyPreserveHost On
+    ProxyPass /api http://localhost:5050/api
+    ProxyPassReverse /api http://localhost:5050/api
+    
+</VirtualHost>

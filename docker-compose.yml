@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  app:
+    build: .
+    ports:
+      - "5050:5050"
+    environment:
+      - PORT=5050
+      - RADIUS_SERVER=59.74.160.24
+      - CLIENT_SECRET=aaa
+      - NODE_ENV=production
+    volumes:
+      - ./backend/database.db:/app/backend/database.db
